@@ -1,35 +1,27 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
+// SPDX-FileCopyrightText: 2026 Dot
 // SPDX-License-Identifier: BSD-3-Clause
 
 #pragma once
 
-#include <cstdint>
-#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
 
-#include "base/dbus.h"
 #include "base/signal.h"
-#include "dot/packagekit/transaction.h"
+#include "dot/update/task.h"
 
-namespace dot::packagekit {
+namespace dot::update {
 
-// Asks the bus once whether PackageKit runs there or can be started there;
-// dropping it drops the answer.
-class Availability
+struct Package
 {
-public:
-    Availability(base::dbus::Connection* bus, std::function<void(bool available)> done);
-
-private:
-    base::dbus::Connection* m_bus;
-    std::function<void(bool)> m_done;
-    base::dbus::PendingCall m_call;
+    std::string name;
+    // The version the update brings.
+    std::string version;
+    std::string summary;
 };
 
-// The system's pending updates, listed and installed through PackageKit
-// while the session runs. The getters never block.
+// The system's pending updates, listed and installed through dot-update while
+// the session runs. The getters never block.
 class Updates
 {
 public:
@@ -48,7 +40,7 @@ public:
         Installing,
     };
 
-    explicit Updates(base::dbus::Connection* bus = base::dbus::Connection::system());
+    Updates();
     ~Updates();
 
     Updates(const Updates&) = delete;
@@ -61,26 +53,26 @@ public:
     const std::vector<Package>& packages() const { return m_packages; }
     // While updating.
     Phase phase() const { return m_phase; }
-    // While updating: from 0 to 100, -1 while unknown.
+    // While updating: from 0 to 100 within the phase, -1 while unknown.
     int progress() const { return m_progress; }
-    // While updating: whether cancel() can still stop it.
-    bool canCancel() const { return m_canCancel; }
-    // In the Error state: PackageKit's own text, which may be empty.
+    // While updating: whether cancel() can still stop it, which it can until
+    // packages are being installed.
+    bool canCancel() const { return m_state == State::Updating && m_phase == Phase::Downloading; }
+    // In the Error state: the package manager's own text, which may be empty.
     const std::string& error() const { return m_error; }
 
-    // Follows an update PackageKit is already running, as after this
-    // process restarted in the middle of one; lists the updates the
-    // package lists already know otherwise, without fetching them again.
+    // Lists the updates the package lists already know, without fetching
+    // them again. Ignored while busy.
     void load();
     // Fetches the package lists, then lists the updates. Ignored while busy.
-    void check(bool interactive);
+    void check();
     // Checks without showing it: the state stays as it is until the check
     // went through, and a failed one changes nothing. Ignored while busy;
     // check() and update() take over from it.
     void checkInBackground();
-    // Downloads and installs every listed update. Ignored unless updates are
-    // available.
-    void update(bool interactive);
+    // Downloads and installs every listed update, after the user authorized
+    // it. Ignored unless updates are available.
+    void update();
     // Stops an update while canCancel(); the updates are available again.
     void cancel();
 
@@ -92,26 +84,20 @@ public:
     base::Signal<> installed;
 
 private:
-    void findRunningUpdate(std::vector<std::string> paths);
-    void follow(std::unique_ptr<Transaction> transaction);
-    void list(bool refresh, bool interactive, bool background);
-    void fetch(bool refresh, bool interactive);
-    void setPackages(std::vector<Package> packages, bool checked);
+    void list(bool refresh, bool background);
+    void fetch(bool refresh);
     void stopBackgroundCheck();
+    void setPackages(std::vector<Package> packages, bool checked);
     void setState(State state);
     void fail(const std::string& error, bool checked);
 
-    base::dbus::Connection* m_bus;
-    base::dbus::Proxy m_daemon;
-    std::unique_ptr<Transaction> m_transaction;
-    base::dbus::PendingCall m_lookupCall;
+    std::unique_ptr<Task> m_task;
     State m_state = State::Unknown;
     std::vector<Package> m_packages;
     Phase m_phase = Phase::Downloading;
     int m_progress = -1;
-    bool m_canCancel = false;
     std::string m_error;
     bool m_background = false;
 };
 
-} // namespace dot::packagekit
+} // namespace dot::update

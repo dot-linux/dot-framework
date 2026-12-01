@@ -1,0 +1,18 @@
+#!/usr/bin/bash
+# Stands in for dot-update in the tests, driven by environment variables:
+#   FAKE_LIST, FAKE_RUN   what `list` and `apply`/`install` print (printf %b)
+#   FAKE_LIST_RC, FAKE_RUN_RC   their exit codes
+#   FAKE_STATUS           what `lookup` answers
+#   FAKE_WAIT             `apply`/`install` wait for the end of their input, as
+#                         dot-update does with --cancel-on-eof, then cancel
+#   FAKE_LOG              file that gets the arguments of every call
+[[ -n ${FAKE_LOG:-} ]] && printf '%s\n' "$*" >> "$FAKE_LOG"
+case $1 in
+  list) printf '%b' "${FAKE_LIST:-}"; exit "${FAKE_LIST_RC:-0}" ;;
+  lookup) printf 'status\t%s\n' "${FAKE_STATUS:-unavailable}"; exit "${FAKE_LOOKUP_RC:-0}" ;;
+  apply|install)
+    printf '%b' "${FAKE_RUN:-}"
+    if [[ -n ${FAKE_WAIT:-} ]]; then cat >/dev/null; printf 'cancelled\t\n'; exit 130; fi
+    exit "${FAKE_RUN_RC:-0}" ;;
+esac
+exit 2
