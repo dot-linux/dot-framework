@@ -148,7 +148,7 @@ TEST_F(PdfTest, TextHasItsCharactersAndBoxes)
     const std::vector<pdf::Match> matches = document->find(0, "dot");
     ASSERT_EQ(matches.size(), 1u);
     EXPECT_EQ(matches[0].first, 6u);
-    EXPECT_EQ(matches[0].count, 8u);
+    EXPECT_EQ(matches[0].count, 3u);
     ASSERT_EQ(matches[0].rects.size(), 1u);
     EXPECT_GT(matches[0].rects[0].left(), h.right());
     EXPECT_TRUE(document->find(0, "dot", true).empty());
