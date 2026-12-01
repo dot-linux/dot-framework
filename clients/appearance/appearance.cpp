@@ -1,17 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "cutefish/appearance/appearance.h"
+#include "dot/appearance/appearance.h"
 
 #include <cstdint>
 
-using namespace cutefish::base;
+using namespace dot::base;
 
-namespace cutefish::appearance {
+namespace dot::appearance {
 
-static constexpr const char* kService = "org.cutefish.Services";
-static constexpr const char* kPath = "/org/cutefish/Services/Appearance";
-static constexpr const char* kInterface = "org.cutefish.Services.Appearance";
+static constexpr const char* kService = "org.dot.Services";
+static constexpr const char* kPath = "/org/dot/Services/Appearance";
+static constexpr const char* kInterface = "org.dot.Services.Appearance";
 
 Appearance::Appearance()
     : m_service(dbus::Connection::session(), kService, kPath, kInterface)
@@ -276,4 +276,4 @@ void Appearance::setBackgroundColor(const std::string& color)
     m_service.send("setBackgroundColor", color);
 }
 
-} // namespace cutefish::appearance
+} // namespace dot::appearance

@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    uses: cutefishos/.github/.github/workflows/build.yml@main
+    uses: dot-linux/.github/.github/workflows/build.yml@main
     with:
-      dependencies: cutefish-toolkit
+      dependencies: dot-toolkit
       packages: pipewire pipewire-bin wireplumber

@@ -5,6 +5,6 @@ add_executable(display-client-tests
     output_model_test.cpp
 )
 set_target_properties(display-client-tests PROPERTIES AUTOMOC OFF AUTORCC OFF)
-target_link_libraries(display-client-tests PRIVATE Cutefish::DisplayClient GTest::gtest_main)
+target_link_libraries(display-client-tests PRIVATE Dot::DisplayClient GTest::gtest_main)
 # The client and its fake service talk over a private session bus.
 add_test(NAME display-client-tests COMMAND dbus-run-session -- $<TARGET_FILE:display-client-tests>)

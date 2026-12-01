@@ -10,13 +10,13 @@
 #include <thread>
 
 #include "base/event_loop.h"
-#include "cutefish/accounts/accounts_manager.h"
-#include "cutefish/accounts/user_account.h"
+#include "dot/accounts/accounts_manager.h"
+#include "dot/accounts/user_account.h"
 
-using namespace cutefish;
-using namespace cutefish::accounts;
-using namespace cutefish::base;
-using namespace cutefish::base::dbus;
+using namespace dot;
+using namespace dot::accounts;
+using namespace dot::base;
+using namespace dot::base::dbus;
 using namespace std::chrono_literals;
 
 namespace {

@@ -3,9 +3,9 @@
 
 #include <gtest/gtest.h>
 
-#include "cutefish/networkmanager/wifi_utils.h"
+#include "dot/networkmanager/wifi_utils.h"
 
-using namespace cutefish::networkmanager;
+using namespace dot::networkmanager;
 
 TEST(WifiUtils, SsidLabels)
 {

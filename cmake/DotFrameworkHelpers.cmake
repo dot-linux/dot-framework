@@ -1,19 +1,19 @@
 include(CMakePackageConfigHelpers)
 
-# Headers are included as <cutefish/<module>/...>: installed under
-# ${CMAKE_INSTALL_INCLUDEDIR}/cutefish/<module>, and in the build tree through
-# a link from include/cutefish/<module> to the module's source directory.
-set(CUTEFISH_FRAMEWORK_INCLUDE_DIR ${PROJECT_BINARY_DIR}/include)
+# Headers are included as <dot/<module>/...>: installed under
+# ${CMAKE_INSTALL_INCLUDEDIR}/dot/<module>, and in the build tree through
+# a link from include/dot/<module> to the module's source directory.
+set(DOT_FRAMEWORK_INCLUDE_DIR ${PROJECT_BINARY_DIR}/include)
 
-# cutefish_framework_add_library(<library> TARGET <Target> MODULE <module> EXPORT <set>
+# dot_framework_add_library(<library> TARGET <Target> MODULE <module> EXPORT <set>
 #     SOURCES ... [HEADERS ...] [PUBLIC_LIBRARIES ...] [PRIVATE_LIBRARIES ...])
-# builds lib<library> as Cutefish::<Target> into the export set <set>.
+# builds lib<library> as Dot::<Target> into the export set <set>.
 # HEADERS are the public ones, relative to the current source directory.
-function(cutefish_framework_add_library library)
+function(dot_framework_add_library library)
     cmake_parse_arguments(arg "" "TARGET;MODULE;EXPORT" "SOURCES;HEADERS;PUBLIC_LIBRARIES;PRIVATE_LIBRARIES" ${ARGN})
 
     add_library(${library} SHARED ${arg_SOURCES} ${arg_HEADERS})
-    add_library(Cutefish::${arg_TARGET} ALIAS ${library})
+    add_library(Dot::${arg_TARGET} ALIAS ${library})
 
     set_target_properties(${library} PROPERTIES
         EXPORT_NAME ${arg_TARGET}
@@ -25,15 +25,15 @@ function(cutefish_framework_add_library library)
         AUTORCC OFF
     )
 
-    set(link ${CUTEFISH_FRAMEWORK_INCLUDE_DIR}/cutefish/${arg_MODULE})
+    set(link ${DOT_FRAMEWORK_INCLUDE_DIR}/dot/${arg_MODULE})
     if(NOT EXISTS ${link})
-        file(MAKE_DIRECTORY ${CUTEFISH_FRAMEWORK_INCLUDE_DIR}/cutefish)
+        file(MAKE_DIRECTORY ${DOT_FRAMEWORK_INCLUDE_DIR}/dot)
         file(CREATE_LINK ${CMAKE_CURRENT_SOURCE_DIR} ${link} SYMBOLIC)
     endif()
 
     target_include_directories(${library}
         PUBLIC
-            $<BUILD_INTERFACE:${CUTEFISH_FRAMEWORK_INCLUDE_DIR}>
+            $<BUILD_INTERFACE:${DOT_FRAMEWORK_INCLUDE_DIR}>
             $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
         PRIVATE
             ${PROJECT_SOURCE_DIR}/common
@@ -48,29 +48,29 @@ function(cutefish_framework_add_library library)
     )
     foreach(header ${arg_HEADERS})
         get_filename_component(directory ${header} DIRECTORY)
-        install(FILES ${header} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/cutefish/${arg_MODULE}/${directory})
+        install(FILES ${header} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dot/${arg_MODULE}/${directory})
     endforeach()
 endfunction()
 
-# cutefish_framework_export(<Package> <set>) installs the export set <set> into
+# dot_framework_export(<Package> <set>) installs the export set <set> into
 # <Package>, and writes it into the build tree's package too.
-function(cutefish_framework_export package set)
+function(dot_framework_export package set)
     install(EXPORT ${set}
-        NAMESPACE Cutefish::
+        NAMESPACE Dot::
         DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${package}
     )
     export(EXPORT ${set}
-        NAMESPACE Cutefish::
+        NAMESPACE Dot::
         FILE ${PROJECT_BINARY_DIR}/cmake/${package}/${set}.cmake
     )
 endfunction()
 
-# cutefish_framework_add_package(<Package>) installs <Package>Config.cmake,
+# dot_framework_add_package(<Package>) installs <Package>Config.cmake,
 # configured from <Package>Config.cmake.in in the current source directory,
 # with its version file. The build tree holds the same package in
 # cmake/<Package>, for projects built against the framework before it is
 # installed: <Package>_DIR=<build>/cmake/<Package>.
-function(cutefish_framework_add_package package)
+function(dot_framework_add_package package)
     set(directory ${PROJECT_BINARY_DIR}/cmake/${package})
 
     configure_package_config_file(${package}Config.cmake.in

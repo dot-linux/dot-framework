@@ -1,4 +1,4 @@
-cutefish_add_client(appearance TARGET AppearanceClient
+dot_add_client(appearance TARGET AppearanceClient
     SOURCES appearance.cpp
     HEADERS appearance.h
 )

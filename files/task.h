@@ -16,9 +16,9 @@
 #include "base/event_loop.h"
 #include "base/signal.h"
 #include "base/weak_ptr.h"
-#include "cutefish/files/local_file_system.h"
+#include "dot/files/local_file_system.h"
 
-namespace cutefish::files {
+namespace dot::files {
 
 enum class Operation {
     Copy,
@@ -223,4 +223,4 @@ Task* emptyTrash();
 Task* paste(const std::vector<Url>& urls, bool cut, const Url& destination);
 Task* drop(const std::vector<Url>& urls, const Url& destination, DropAction action);
 
-} // namespace cutefish::files
+} // namespace dot::files

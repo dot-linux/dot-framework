@@ -8,9 +8,9 @@
 #include <fstream>
 #include <unistd.h>
 
-#include "cutefish/accounts/account_picture.h"
+#include "dot/accounts/account_picture.h"
 
-using namespace cutefish::accounts;
+using namespace dot::accounts;
 namespace fs = std::filesystem;
 
 class AccountPictureTest : public ::testing::Test

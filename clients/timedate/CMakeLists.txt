@@ -1,4 +1,4 @@
-cutefish_add_client(timedate TARGET TimeDateClient
+dot_add_client(timedate TARGET TimeDateClient
     SOURCES time_date.cpp
     HEADERS time_date.h
 )

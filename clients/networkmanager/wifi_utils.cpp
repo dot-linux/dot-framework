@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "cutefish/networkmanager/wifi_utils.h"
+#include "dot/networkmanager/wifi_utils.h"
 
 #include <algorithm>
 #include <cctype>
@@ -23,9 +23,9 @@
 #include "base/strings.h"
 #include "framework_i18n.h"
 
-using cutefish::framework::tr;
+using dot::framework::tr;
 
-namespace cutefish::networkmanager::wifi {
+namespace dot::networkmanager::wifi {
 
 // SSIDs set before UTF-8 took over are in the legacy charset of the router
 // owner's language. The code pages most setup pages wrote in come before
@@ -707,4 +707,4 @@ std::map<std::string, WifiStandard> scanStandards(const std::string& interfaceNa
     return result;
 }
 
-} // namespace cutefish::networkmanager::wifi
+} // namespace dot::networkmanager::wifi

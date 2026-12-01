@@ -27,24 +27,24 @@
 #include "base/locale.h"
 #include "base/paths.h"
 #include "base/strings.h"
-#include "cutefish/files/directory_lister.h"
-#include "cutefish/files/directory_model.h"
-#include "cutefish/files/file_enumerator.h"
-#include "cutefish/files/file_path.h"
-#include "cutefish/files/file_watcher.h"
-#include "cutefish/files/local_file_system.h"
-#include "cutefish/files/applications_folder_p.h"
-#include "cutefish/files/mime_sniffer_p.h"
-#include "cutefish/files/mime_types.h"
-#include "cutefish/files/path_utils_p.h"
-#include "cutefish/files/task.h"
-#include "cutefish/files/trash_directory_p.h"
-#include "cutefish/files/trash_monitor.h"
+#include "dot/files/directory_lister.h"
+#include "dot/files/directory_model.h"
+#include "dot/files/file_enumerator.h"
+#include "dot/files/file_path.h"
+#include "dot/files/file_watcher.h"
+#include "dot/files/local_file_system.h"
+#include "dot/files/applications_folder_p.h"
+#include "dot/files/mime_sniffer_p.h"
+#include "dot/files/mime_types.h"
+#include "dot/files/path_utils_p.h"
+#include "dot/files/task.h"
+#include "dot/files/trash_directory_p.h"
+#include "dot/files/trash_monitor.h"
 #include "testing.h"
 
-using namespace cutefish;
-using namespace cutefish::files;
-using namespace cutefish::files::testing;
+using namespace dot;
+using namespace dot::files;
+using namespace dot::files::testing;
 
 static Url local(const std::string& path)
 {
@@ -351,7 +351,7 @@ TEST_F(FilesTest, Conflicts)
     EXPECT_EQ(readFile(target), "new");
 
     for (const std::string& name : entries(dir.path()))
-        EXPECT_FALSE(name.starts_with(".cutefish-")) << name;
+        EXPECT_FALSE(name.starts_with(".dot-")) << name;
 }
 
 TEST_F(FilesTest, DirectoryConflictPreservesDestination)
@@ -475,7 +475,7 @@ TEST_F(FilesTest, ReplacingAFolderThatHoldsTheSourceIsRefused)
     EXPECT_EQ(readFile(dir.filePath("b (1)/b/inner")), "inner");
 
     for (const std::string& name : entries(dir.path()))
-        EXPECT_FALSE(name.starts_with(".cutefish-")) << name;
+        EXPECT_FALSE(name.starts_with(".dot-")) << name;
 }
 
 TEST_F(FilesTest, DestinationSymlinkIsNotFollowed)
@@ -513,7 +513,7 @@ TEST_F(FilesTest, CancellationCleansStaging)
     EXPECT_EQ(readFile(dir.filePath("target")), "original");
     EXPECT_EQ(fileSize(dir.filePath("source")), 8 * 1024 * 1024);
     for (const std::string& name : entries(dir.path()))
-        EXPECT_FALSE(name.starts_with(".cutefish-")) << name;
+        EXPECT_FALSE(name.starts_with(".dot-")) << name;
 }
 
 TEST_F(FilesTest, CancelBeforeMutation)
@@ -1994,7 +1994,7 @@ TEST_F(FilesTest, AdministratorFolderAsksBeforeTheHelper)
     ASSERT_TRUE(makePath(dir.filePath("Shared")));
     writeFile(dir.filePath("source"), "new");
     ASSERT_EQ(::chmod(dir.filePath("Shared").c_str(), 0555), 0);
-    cutefish::files::internal::applications_folder::setFolder(
+    dot::files::internal::applications_folder::setFolder(
             std::filesystem::canonical(dir.filePath("Shared")).string());
 
     Task task({Operation::Copy, {local(dir.filePath("source"))}, local(dir.filePath("Shared")), ConflictPolicy::Ask});
@@ -2013,7 +2013,7 @@ TEST_F(FilesTest, AdministratorFolderAsksBeforeTheHelper)
     EXPECT_FALSE(std::filesystem::exists(dir.filePath("Shared/source")));
 
     ::chmod(dir.filePath("Shared").c_str(), 0755);
-    cutefish::files::internal::applications_folder::setFolder("/Applications");
+    dot::files::internal::applications_folder::setFolder("/Applications");
 }
 
 TEST_F(FilesTest, ControllerTrashUndo)
@@ -2445,7 +2445,7 @@ TEST_F(FilesTest, LinkDoesNotReplaceWhatItPointsTo)
     EXPECT_FALSE(isSymbolicLink(dir.filePath("real/file")));
     EXPECT_EQ(readFile(dir.filePath("real/file")), "data");
     for (const std::string& name : entries(dir.filePath("real")))
-        EXPECT_FALSE(name.starts_with(".cutefish-")) << name;
+        EXPECT_FALSE(name.starts_with(".dot-")) << name;
 }
 
 TEST_F(FilesTest, TypeDescriptionsAndIcons)

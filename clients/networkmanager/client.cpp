@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "cutefish/networkmanager/client.h"
-#include "cutefish/networkmanager/variants.h"
+#include "dot/networkmanager/client.h"
+#include "dot/networkmanager/variants.h"
 
 #include <algorithm>
 
@@ -13,7 +13,7 @@
 #include "base/event_loop.h"
 #include "base/strings.h"
 
-namespace cutefish::networkmanager {
+namespace dot::networkmanager {
 
 using namespace std::chrono_literals;
 using base::dbus::Error;
@@ -658,4 +658,4 @@ void Client::pruneRemembered()
     }
 }
 
-} // namespace cutefish::networkmanager
+} // namespace dot::networkmanager

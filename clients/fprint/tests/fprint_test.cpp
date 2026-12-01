@@ -11,11 +11,11 @@
 #include <thread>
 
 #include "base/event_loop.h"
-#include "cutefish/fprint/fingerprint_reader.h"
+#include "dot/fprint/fingerprint_reader.h"
 
-using namespace cutefish;
-using namespace cutefish::base;
-using namespace cutefish::base::dbus;
+using namespace dot;
+using namespace dot::base;
+using namespace dot::base::dbus;
 using namespace std::chrono_literals;
 
 namespace {

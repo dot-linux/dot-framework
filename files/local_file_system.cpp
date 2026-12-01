@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "cutefish/files/local_file_system.h"
+#include "dot/files/local_file_system.h"
 
 #include <algorithm>
 #include <deque>
@@ -14,10 +14,10 @@
 #include "base/application_bundle.h"
 #include "base/strings.h"
 #include "base/uuid.h"
-#include "cutefish/files/file_enumerator.h"
+#include "dot/files/file_enumerator.h"
 #include "posix_p.h"
 
-namespace cutefish::files {
+namespace dot::files {
 
 using namespace internal;
 
@@ -500,7 +500,7 @@ static std::string publish(int parent, const std::string& temporary, const std::
                     if (!renameFlagsUnsupported(errno))
                         throw Failure(errno, destination);
 
-                    old = temporaryName(".cutefish-replaced-");
+                    old = temporaryName(".dot-replaced-");
                     check(renameNoReplace(parent, name.c_str(), parent, old.c_str()), destination);
                     if (::renameat(parent, temporary.c_str(), parent, name.c_str()) != 0) {
                         const int code = errno;
@@ -593,7 +593,7 @@ std::string LocalFileSystem::copy(const std::string& source, const std::string& 
 
     ctx.checkpoint(source);
     Parent input(source), output(destination);
-    const std::string temporary = temporaryName(".cutefish-copy-");
+    const std::string temporary = temporaryName(".dot-copy-");
 
     try {
         Writeback writeback;
@@ -623,7 +623,7 @@ std::string LocalFileSystem::link(const std::string& source, const std::string& 
 {
     ctx.checkpoint(source);
     Parent output(destination);
-    const std::string temporary = temporaryName(".cutefish-link-");
+    const std::string temporary = temporaryName(".dot-link-");
     check(::symlinkat(native(source).c_str(), output.fd.value, temporary.c_str()), destination);
 
     try {
@@ -686,7 +686,7 @@ std::string LocalFileSystem::move(const std::string& source, const std::string& 
         Parent input(source), output(destination);
 
         // Renaming an item to itself does nothing, so it goes by way of another name.
-        const std::string temporary = temporaryName(".cutefish-rename-");
+        const std::string temporary = temporaryName(".dot-rename-");
         if (renameNoReplace(input.fd.value, input.name.c_str(), input.fd.value, temporary.c_str()) != 0)
             throw Failure(errno, source);
 
@@ -794,4 +794,4 @@ uint64_t LocalFileSystem::directorySize(const std::string& path, OperationContex
     return FileEnumerator::size(path, ctx);
 }
 
-} // namespace cutefish::files
+} // namespace dot::files

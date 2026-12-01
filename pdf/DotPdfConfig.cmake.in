@@ -1,0 +1,7 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(DotToolkit)
+
+include("${CMAKE_CURRENT_LIST_DIR}/DotPdfTargets.cmake")
+check_required_components(DotPdf)

@@ -1,17 +1,17 @@
-# Cutefish Framework
+# Dot Framework
 
-Shared system APIs for Cutefish components and applications, on the
-[cutefish-toolkit](https://github.com/cutefishos/cutefish-toolkit) base
+Shared system APIs for Dot components and applications, on the
+[dot-toolkit](https://github.com/dot-linux/dot-toolkit) base
 library:
 
 - `clients/`: clients of system services (accounts, appearance, audio,
   BlueZ, display, NetworkManager, power profiles, time and date, UPower), one
-  library each, in the `CutefishClients` package.
+  library each, in the `DotClients` package.
 - `files/`: file listing, MIME types, operations, trash, volumes and
-  thumbnails, in the `CutefishFiles` package.
+  thumbnails, in the `DotFiles` package.
 - `pdf/`: PDF documents (pages, rendering, text, search, links, outline)
   read with [PDFium](https://pdfium.googlesource.com/pdfium/), in the
-  `CutefishPdf` package.
+  `DotPdf` package.
 
 ## Dependencies
 
@@ -33,11 +33,11 @@ sudo pacman -S --needed base-devel cmake pkgconf git curl \
     freetype2 harfbuzz lcms2 openjpeg2 libjpeg-turbo zlib highway abseil-cpp
 ```
 
-and [cutefish-toolkit](https://github.com/cutefishos/cutefish-toolkit).
+and [dot-toolkit](https://github.com/dot-linux/dot-toolkit).
 
 ## Build and Install
 
-PDFium is fetched at a pinned revision and built into `cutefish-pdf`:
+PDFium is fetched at a pinned revision and built into `dot-pdf`:
 
 ```shell
 scripts/fetch-pdfium.sh
@@ -50,6 +50,6 @@ sudo make install
 
 ## License
 
-BSD-3-Clause; see [LICENSE](LICENSE). PDFium, built into `cutefish-pdf`, is
+BSD-3-Clause; see [LICENSE](LICENSE). PDFium, built into `dot-pdf`, is
 under its own BSD-style licence, in `third_party/pdfium/LICENSE` once
 fetched; its bundled AGG 2.3 under the notices in its sources.
