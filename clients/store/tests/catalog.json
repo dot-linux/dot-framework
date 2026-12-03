@@ -1,0 +1,18 @@
+{"format":1,"generated":"2026-12-03T00:47:55Z","appstream":"x",
+ "categories":[{"id":"create","name":{"en":"Create","id":"Kreasi"}},{"id":"work","name":{"en":"Work"}},{"id":"create","name":{"en":"Twice"}}],
+ "home":{"featured":[{"app":"photocraft","title":{"en":"Photos","id":"Foto"},"text":{"en":"Edit"}},{"app":"ghost","title":{"en":"Gone"}}],
+         "rows":[{"title":{"en":"Office","id":"Kantor"},"apps":["gridcraft","ghost","photocraft"]},{"title":{"en":"Empty"},"apps":["ghost"]}]},
+ "apps":[
+  {"id":"photocraft","package":"ai.storyteller.photocraft","repo":"dot-apps","category":"create",
+   "name":{"en":"PhotoCraft"},"summary":{"en":"Edit photos and layered PSD documents","id":"Mengedit foto"},
+   "note":{"en":"An early version.","id":"Versi awal."},
+   "description":{"en":[{"p":"A native image editor."},{"list":["Layers","Masks"]}]},
+   "screenshots":[{"url":"https://example.org/1.jpg","caption":{"en":"Main"},"width":1600,"height":1000}],
+   "developer":"Learning Machines LLC","licence":"MIT OR Apache-2.0","proprietary":false,
+   "homepage":"https://getartcraft.com/apps/photocraft","desktop_id":"ai.storyteller.photocraft.desktop","icon":"icon-photocraft.png"},
+  {"id":"gridcraft","package":"ai.storyteller.gridcraft","repo":"dot-apps","category":"work",
+   "name":{"en":"GridCraft"},"summary":{"en":"Calculate and chart data in workbooks"},"licence":"MIT OR Apache-2.0","icon":"../escape.png"},
+  {"id":"steam","package":"steam","repo":"multilib","category":"play","name":{"en":"Steam"}},
+  {"id":"photocraft","package":"dup","category":"create"},
+  {"package":"noid","category":"create"}
+ ]}

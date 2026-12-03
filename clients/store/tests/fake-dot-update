@@ -1,0 +1,16 @@
+#!/usr/bin/bash
+# Stands in for dot-update's store commands in the tests, driven by environment variables:
+#   FAKE_INSTALLED, FAKE_STORE_LIST   what store-installed and store-list print (printf %b)
+#   FAKE_RUN, FAKE_RUN_RC   what store-install/-update/-remove print, and their exit code
+#   FAKE_WAIT               those wait for the end of their input, then cancel
+#   FAKE_LOG                file that gets the arguments of every call
+[[ -n ${FAKE_LOG:-} ]] && printf '%s\n' "$*" >> "$FAKE_LOG"
+case $1 in
+  store-installed) printf '%b' "${FAKE_INSTALLED:-}"; exit "${FAKE_INSTALLED_RC:-0}" ;;
+  store-list) printf '%b' "${FAKE_STORE_LIST:-}"; exit "${FAKE_STORE_LIST_RC:-0}" ;;
+  store-install|store-update|store-remove)
+    printf '%b' "${FAKE_RUN:-}"
+    if [[ -n ${FAKE_WAIT:-} ]]; then cat >/dev/null; printf 'cancelled\t\n'; exit 130; fi
+    exit "${FAKE_RUN_RC:-0}" ;;
+esac
+exit 2
