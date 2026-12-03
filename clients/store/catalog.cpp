@@ -304,30 +304,51 @@ void CatalogSource::fetchIcon(const App& app)
 {
     if (app.icon.empty() || !iconPath(app).empty())
         return;
+    fetch(baseUrl() + "/" + app.icon, cacheDirectory() + "/icons/" + app.icon, app.id, iconReady);
+}
+
+std::string CatalogSource::screenshotPath(const App& app) const
+{
+    if (app.screenshots.empty())
+        return {};
+    const std::string path = cacheDirectory() + "/shots/" + app.id;
     std::error_code ec;
-    std::filesystem::create_directories(cacheDirectory() + "/icons", ec);
-    const std::string target = cacheDirectory() + "/icons/" + app.icon;
+    return std::filesystem::exists(path, ec) ? path : std::string();
+}
+
+void CatalogSource::fetchScreenshot(const App& app)
+{
+    // Only from the web: a catalogue entry cannot point curl at a local file.
+    if (app.screenshots.empty() || !screenshotPath(app).empty() || app.screenshots.front().url.rfind("https://", 0) != 0)
+        return;
+    fetch(app.screenshots.front().url, cacheDirectory() + "/shots/" + app.id, app.id, screenshotReady);
+}
+
+void CatalogSource::fetch(const std::string& url, const std::string& target, const std::string& id,
+                          base::Signal<std::string>& ready)
+{
+    std::error_code ec;
+    std::filesystem::create_directories(std::filesystem::path(target).parent_path(), ec);
     auto process = std::make_unique<base::Process>();
     base::Process* raw = process.get();
-    const std::string id = app.id;
-    process->onFinished = [this, raw, id, target](int exitCode, bool crashed) {
+    process->onFinished = [this, raw, id, target, &ready](int exitCode, bool crashed) {
         std::error_code ignored;
         if (!crashed && exitCode == 0)
             std::filesystem::rename(target + ".part", target, ignored);
         else
             std::filesystem::remove(target + ".part", ignored);
         // Not inside the process's own callback: it goes after it.
-        auto it = std::find_if(m_icons.begin(), m_icons.end(), [raw](const auto& p) { return p.get() == raw; });
+        auto it = std::find_if(m_downloads.begin(), m_downloads.end(), [raw](const auto& p) { return p.get() == raw; });
         std::unique_ptr<base::Process> finished;
-        if (it != m_icons.end()) {
+        if (it != m_downloads.end()) {
             finished = std::move(*it);
-            m_icons.erase(it);
+            m_downloads.erase(it);
         }
         if (!crashed && exitCode == 0)
-            iconReady.emit(id);
+            ready.emit(id);
     };
-    if (process->start("curl", {"-fsSL", "--max-time", "60", "-o", target + ".part", baseUrl() + "/" + app.icon}))
-        m_icons.push_back(std::move(process));
+    if (process->start("curl", {"-fsSL", "--max-time", "60", "--max-filesize", "20000000", "-o", target + ".part", url}))
+        m_downloads.push_back(std::move(process));
 }
 
 } // namespace dot::store

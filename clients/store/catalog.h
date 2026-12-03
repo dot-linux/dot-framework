@@ -145,19 +145,26 @@ public:
     // Fetches the icon unless it is cached; iconReady follows with the app's id.
     void fetchIcon(const App& app);
 
+    // The application's first screenshot, saved as shots/<id>; the same as the icon's.
+    std::string screenshotPath(const App& app) const;
+    void fetchScreenshot(const App& app);
+
     base::Signal<> changed;
     base::Signal<bool> refreshFinished;
     base::Signal<std::string> iconReady;
+    base::Signal<std::string> screenshotReady;
 
     static std::string baseUrl();
     std::string cacheDirectory() const;
 
 private:
     bool use(const std::string& text);
+    void fetch(const std::string& url, const std::string& target, const std::string& id,
+               base::Signal<std::string>& ready);
 
     std::unique_ptr<Catalog> m_catalog;
     std::unique_ptr<base::Process> m_refresh;
-    std::vector<std::unique_ptr<base::Process>> m_icons;
+    std::vector<std::unique_ptr<base::Process>> m_downloads;
     std::string m_error;
 };
 

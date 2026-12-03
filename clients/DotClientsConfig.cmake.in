@@ -3,7 +3,14 @@
 include(CMakeFindDependencyMacro)
 find_dependency(DotToolkit)
 
-foreach(_component IN LISTS DotClients_FIND_COMPONENTS)
+# A client built on another brings it along: store runs dot-update through update.
+set(_components ${DotClients_FIND_COMPONENTS})
+if("store" IN_LIST _components)
+    list(PREPEND _components update)
+    list(REMOVE_DUPLICATES _components)
+endif()
+
+foreach(_component IN LISTS _components)
     set(_targets "${CMAKE_CURRENT_LIST_DIR}/DotClient${_component}Targets.cmake")
     if(EXISTS "${_targets}")
         include("${_targets}")
@@ -13,5 +20,7 @@ foreach(_component IN LISTS DotClients_FIND_COMPONENTS)
     endif()
     unset(_targets)
 endforeach()
+
+unset(_components)
 
 check_required_components(DotClients)

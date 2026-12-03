@@ -216,6 +216,26 @@ TEST_F(StoreTest, IconsAreFetchedOnce)
     EXPECT_EQ(file::read(source.iconPath(photo)).value_or(""), "png");
 }
 
+TEST_F(StoreTest, ScreenshotsComeOnlyFromTheWeb)
+{
+    std::string catalog = fixture();
+    const std::string from = "https://example.org/1.jpg";
+    catalog.replace(catalog.find(from), from.size(), "file:///etc/passwd");
+    put("catalog.json", catalog);
+    CatalogSource source;
+    bool done = false;
+    auto sub = source.refreshFinished.connect([&](bool) { done = true; });
+    source.refresh();
+    ASSERT_TRUE(waitFor([&] { return done; }));
+    const App& photo = *source.catalog()->find("photocraft");
+    bool ready = false;
+    auto shot = source.screenshotReady.connect([&](std::string) { ready = true; });
+    source.fetchScreenshot(photo);
+    EXPECT_FALSE(ready);
+    EXPECT_EQ(source.screenshotPath(photo), "");
+    EXPECT_FALSE(std::filesystem::exists(m_dir / "cache" / "shots" / "photocraft.part"));
+}
+
 TEST_F(StoreTest, LoadListsInstalledAppsAndTheirUpdates)
 {
     setenv("FAKE_INSTALLED", "app\tai.storyteller.photocraft\t0.23.1-1\napp\tmicro\t2.0.15-3\n", 1);
