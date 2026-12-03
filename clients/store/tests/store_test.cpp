@@ -42,7 +42,7 @@ protected:
     {
         setenv("DOT_UPDATE", FAKE_DOT_UPDATE, 1);
         for (const char* name : {"FAKE_INSTALLED", "FAKE_STORE_LIST", "FAKE_RUN", "FAKE_RUN_RC", "FAKE_WAIT",
-                                 "FAKE_INSTALLED_RC", "FAKE_STORE_LIST_RC", "FAKE_LOG"})
+                                 "FAKE_INSTALLED_RC", "FAKE_STORE_LIST_RC", "FAKE_LOG", "FAKE_PRESENT"})
             unsetenv(name);
         m_dir = std::filesystem::temp_directory_path() / ("store-test-" + std::to_string(::getpid()));
         std::filesystem::remove_all(m_dir);
@@ -258,6 +258,25 @@ TEST_F(StoreTest, LoadListsInstalledAppsAndTheirUpdates)
     EXPECT_TRUE(apps.updateOf("ai.storyteller.photocraft")->ready);
     EXPECT_EQ(apps.updateOf("ai.storyteller.photocraft")->version, "0.24.0-1");
     EXPECT_EQ(log(), "store-installed\nstore-list --refresh\n");
+}
+
+TEST_F(StoreTest, PresenceOfTheCataloguePackages)
+{
+    setenv("FAKE_PRESENT", "installed\tvlc\t3.0.24-1\tuser\ninstalled\tbash\t5.3-1\tsystem\n"
+                           "installed\tmicro\t2.0.15-3\tstore\n", 1);
+    Apps apps;
+    apps.setWatched({"vlc", "bash", "micro", "gimp"});
+    bool done = false;
+    auto sub = apps.loadFinished.connect([&](bool) { done = true; });
+    apps.load();
+    ASSERT_TRUE(waitFor([&] { return done; }));
+    ASSERT_TRUE(apps.presenceOf("vlc"));
+    EXPECT_EQ(apps.presenceOf("vlc")->origin, Presence::Origin::User);
+    EXPECT_EQ(apps.presenceOf("vlc")->version, "3.0.24-1");
+    EXPECT_EQ(apps.presenceOf("bash")->origin, Presence::Origin::System);
+    EXPECT_EQ(apps.presenceOf("micro")->origin, Presence::Origin::Store);
+    EXPECT_EQ(apps.presenceOf("gimp"), nullptr);
+    EXPECT_EQ(log(), "store-installed\nstore-list\ninstalled vlc bash micro gimp\n");
 }
 
 TEST_F(StoreTest, AFailedListKeepsTheError)

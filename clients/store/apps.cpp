@@ -33,6 +33,17 @@ const AppUpdate* Apps::updateOf(const std::string& package) const
     return nullptr;
 }
 
+void Apps::setWatched(std::vector<std::string> packages)
+{
+    m_watched = std::move(packages);
+}
+
+const Presence* Apps::presenceOf(const std::string& package) const
+{
+    const auto it = m_presence.find(package);
+    return it == m_presence.end() ? nullptr : &it->second;
+}
+
 void Apps::load(bool refresh)
 {
     if (m_loading || isBusy())
@@ -93,11 +104,50 @@ void Apps::listUpdates(bool refresh)
         std::sort(updates->begin(), updates->end(),
                   [](const AppUpdate& a, const AppUpdate& b) { return a.package < b.package; });
         m_updates = std::move(*updates);
-        endLoad(true, {});
+        listPresence();
     };
     std::vector<std::string> arguments{"store-list"};
     if (refresh)
         arguments.push_back("--refresh");
+    if (!m_task->start(std::move(arguments), false)) {
+        m_task.reset();
+        endLoad(false, "dot-update cannot be started");
+    }
+}
+
+void Apps::listPresence()
+{
+    if (m_watched.empty()) {
+        m_presence.clear();
+        endLoad(true, {});
+        return;
+    }
+    auto presence = std::make_shared<std::map<std::string, Presence>>();
+    auto errorText = std::make_shared<std::string>();
+    m_task = std::make_unique<Task>();
+    m_task->onRecord = [presence, errorText](const Task::Fields& fields) {
+        if (fields.size() >= 4 && fields[0] == "installed") {
+            Presence::Origin origin = Presence::Origin::System;
+            if (fields[3] == "store")
+                origin = Presence::Origin::Store;
+            else if (fields[3] == "user")
+                origin = Presence::Origin::User;
+            (*presence)[fields[1]] = {fields[2], origin};
+        } else if (fields.size() >= 2 && fields[0] == "error") {
+            *errorText = fields[1];
+        }
+    };
+    m_task->onFinished = [this, presence, errorText](int exitCode, bool crashed) {
+        const std::unique_ptr<Task> done = std::move(m_task);
+        if (crashed || exitCode != 0) {
+            endLoad(false, *errorText);
+            return;
+        }
+        m_presence = std::move(*presence);
+        endLoad(true, {});
+    };
+    std::vector<std::string> arguments{"installed"};
+    arguments.insert(arguments.end(), m_watched.begin(), m_watched.end());
     if (!m_task->start(std::move(arguments), false)) {
         m_task.reset();
         endLoad(false, "dot-update cannot be started");
